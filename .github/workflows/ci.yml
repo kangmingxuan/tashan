@@ -16,8 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The oldest Python version that the skill scripts support.
-          - os: ubuntu-latest
+          # The oldest Python version that the skill scripts support. Ubuntu 26.04 does
+          # not offer it.
+          - os: ubuntu-24.04
             python-version: '3.9'
           - os: windows-latest
             python-version: '3.14'
