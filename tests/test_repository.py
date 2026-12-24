@@ -8,6 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = sorted(path for path in (ROOT / "skills").iterdir() if path.is_dir())
+INSTRUCTIONS = sorted((ROOT / "instructions").glob("*.md"))
+NAME = re.compile(r"\A[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 
 # The Agent Skills specification, plus one Claude Code extension.
 FRONTMATTER_KEYS = {
@@ -22,6 +24,16 @@ LEAKS = {
 }
 LINK = re.compile(r"\]\(([^)\s]+)\)")
 SKILL_PATH = re.compile(r"`((?:references|scripts|assets)/[\w./-]+)`")
+# What a copied AGENTS.md file cannot follow. The checks cover common Markdown forms
+# outside code blocks. Review catches rare forms.
+CODE_BLOCK = re.compile(r"(?ms)^\s*(```|~~~).*?^\s*\1")
+INLINE_CODE = re.compile(r"`[^`\n]+`")
+DEPENDENCIES = {
+    "import": re.compile(r"(?m)^\s*(?:(?:[-*+]|\d+[.)])\s+)?@[\w~.-]*[/.][\w~/.-]+"),
+    "relative link": re.compile(r"\]\(\s*<?(?![a-z]+:|#)[^)\s<>]"),
+    "relative reference": re.compile(r"(?m)^\s*\[[^\]]+\]:\s*<?(?![a-z]+:|#)[^\s<>]"),
+}
+CHINESE = re.compile(r"[\u3400-\u9fff]")
 
 
 def repository_files():
@@ -53,7 +65,7 @@ class RepositoryTests(unittest.TestCase):
                 fields = frontmatter(skill)
                 self.assertEqual(set(fields) - FRONTMATTER_KEYS, set())
                 self.assertEqual(fields.get("name"), skill.name)
-                self.assertRegex(skill.name, r"\A[a-z0-9]+(?:-[a-z0-9]+)*\Z")
+                self.assertRegex(skill.name, NAME)
                 self.assertLessEqual(len(skill.name), 64)
                 self.assertTrue(1 <= len(fields.get("description", "")) <= 1024)
                 self.assertLessEqual(len(fields.get("compatibility", "")), 500)
@@ -63,9 +75,31 @@ class RepositoryTests(unittest.TestCase):
         for skill in SKILLS:
             self.assertIn(f"(skills/{skill.name}/SKILL.md)", readme)
 
+    def test_instructions_are_self_contained(self):
+        self.assertTrue(INSTRUCTIONS, "no AGENTS.md file found")
+        for path in INSTRUCTIONS:
+            text = path.read_text(encoding="utf-8")
+            prose = INLINE_CODE.sub("", CODE_BLOCK.sub("", text))
+            with self.subTest(file=path.name):
+                self.assertRegex(path.stem, NAME)
+                # Report the kind of problem only. CI logs are public.
+                found = [kind for kind, pattern in DEPENDENCIES.items() if pattern.search(prose)]
+                if CHINESE.search(text):
+                    found.append("Chinese text")
+                self.assertEqual(found, [])
+
+    def test_readme_lists_every_instruction_file(self):
+        rows = [line for line in (ROOT / "README.md").read_text(encoding="utf-8").splitlines()
+                if line.startswith("|")]
+        for path in INSTRUCTIONS:
+            with self.subTest(file=path.name):
+                link = re.compile(rf"\]\((?:\./)?instructions/{re.escape(path.name)}\)")
+                self.assertTrue(any(link.search(row) for row in rows))
+
     def test_referenced_files_exist(self):
         for path in repository_files():
-            if path.suffix != ".md":
+            # The self-containment check covers the links of published AGENTS.md files.
+            if path.suffix != ".md" or path in INSTRUCTIONS:
                 continue
             text = path.read_text(encoding="utf-8")
             targets = [

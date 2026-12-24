@@ -6,7 +6,7 @@ Skills and AGENTS.md files for coding agents in everyday development.
 
 Tashan supplies the stones. Its sister project, [Gongyu](https://github.com/kangmingxuan/gongyu) (攻玉), coordinates the agents that do the polishing. Each project works without the other.
 
-This is a small personal collection. I add a skill after I have used it on real projects.
+This is a small personal collection. I add a skill or an AGENTS.md file after I have used it on real projects.
 
 ## Skills
 
@@ -15,7 +15,7 @@ This is a small personal collection. I add a skill after I have used it on real 
 | [`converge-ci`](skills/converge-ci/SKILL.md) | Fit a project's CI to what the project requires: remove checks that serve no requirement, add missing ones, and speed up the rest. | Trial |
 | [`maintain-ai-tools`](skills/maintain-ai-tools/SKILL.md) | Inventory, update, and verify installed AI assistant CLIs, AI editor extensions, and their companion services. | Trial |
 
-## Install
+## Install skills
 
 With the [`skills`](https://github.com/vercel-labs/skills) installer, which needs Node.js, install either skill or both:
 
@@ -27,6 +27,20 @@ npx skills add kangmingxuan/tashan --skill maintain-ai-tools --global
 Or copy `skills/converge-ci/` or `skills/maintain-ai-tools/` into the skills directory of your agent, such as `~/.claude/skills/` for Claude Code.
 
 A skill gives instructions to an agent that acts with your access. Read a skill before you install it.
+
+## AGENTS.md files
+
+| File | Scope | Status |
+|---|---|---|
+| [`global.md`](instructions/global.md) | Defaults for everyday development across projects: writing, evidence, design, execution scope, and Git. | Trial |
+
+An AGENTS.md file sets defaults for every task, so read it before you use it. To use `global.md`, copy it to the user-level instruction file of your agent, or merge the parts you want into your file:
+
+- Codex: `~/.codex/AGENTS.md`
+- Claude Code: `~/.claude/CLAUDE.md`. You can also keep the copy elsewhere and import it there with a line such as `@~/.agents/AGENTS.md`.
+- Other agents: the location that the agent documents for user-level instructions.
+
+The skills installer does not install these files. The `AGENTS.md` at the root of this repository covers work on Tashan only.
 
 ## Use `converge-ci`
 
