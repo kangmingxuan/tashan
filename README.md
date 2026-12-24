@@ -13,7 +13,7 @@ This is a small personal collection. I add a skill after I have used it on real 
 | Skill | Purpose | Status |
 |---|---|---|
 | [`converge-ci`](skills/converge-ci/SKILL.md) | Fit a project's CI to what the project requires: remove checks that serve no requirement, add missing ones, and speed up the rest. | Trial |
-| [`maintain-local-ai-tools`](skills/maintain-local-ai-tools/SKILL.md) | Inventory, update, and verify installed AI assistant CLIs, AI editor extensions, and their companion services. | Trial |
+| [`maintain-ai-tools`](skills/maintain-ai-tools/SKILL.md) | Inventory, update, and verify installed AI assistant CLIs, AI editor extensions, and their companion services. | Trial |
 
 ## Install
 
@@ -21,10 +21,10 @@ With the [`skills`](https://github.com/vercel-labs/skills) installer, which need
 
 ```bash
 npx skills add kangmingxuan/tashan --skill converge-ci --global
-npx skills add kangmingxuan/tashan --skill maintain-local-ai-tools --global
+npx skills add kangmingxuan/tashan --skill maintain-ai-tools --global
 ```
 
-Or copy `skills/converge-ci/` or `skills/maintain-local-ai-tools/` into the skills directory of your agent, such as `~/.claude/skills/` for Claude Code.
+Or copy `skills/converge-ci/` or `skills/maintain-ai-tools/` into the skills directory of your agent, such as `~/.claude/skills/` for Claude Code.
 
 A skill gives instructions to an agent that acts with your access. Read a skill before you install it.
 
@@ -43,12 +43,12 @@ The skill is for a person who can decide about the project's CI. It is set to st
 
 **Status:** This is a trial version. It supports GitHub Actions only. On other platforms, the skill stops after the audit.
 
-## Use `maintain-local-ai-tools`
+## Use `maintain-ai-tools`
 
 The skill can start without being called by name when you ask your agent to check or update installed AI tools. You can also call it by name:
 
-- Claude Code: `/maintain-local-ai-tools`
-- Codex: `$maintain-local-ai-tools`
+- Claude Code: `/maintain-ai-tools`
+- Codex: `$maintain-ai-tools`
 
 Audits stay read-only. Skill invocation alone does not authorize updates. An update request covers only in-channel updates through each tool's installation owner, required dependencies, and the tool's own configuration migration. Privilege elevation, stopping a companion service, and rollback need your explicit authorization.
 

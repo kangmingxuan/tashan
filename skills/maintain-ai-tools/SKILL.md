@@ -1,10 +1,10 @@
 ---
-name: maintain-local-ai-tools
-description: "Inventory, update, and verify installed AI assistant CLIs, AI editor extensions, and their companion services. Use for local AI tool maintenance or checking whether an AI tool update took effect. Excludes desktop-app maintenance, model downloads, project dependencies, shared development-baseline changes, and new tool installation."
+name: maintain-ai-tools
+description: "Inventory, update, and verify installed AI assistant CLIs, AI editor extensions, and their companion services. Use for AI tool maintenance on the current host or a named host, or for checking whether an AI tool update took effect. Excludes desktop-app maintenance, model downloads, project dependencies, shared development-baseline changes, and new tool installation."
 license: MIT
 ---
 
-# Maintain Local AI Tools
+# Maintain AI Tools
 
 ## Set the Scope
 
