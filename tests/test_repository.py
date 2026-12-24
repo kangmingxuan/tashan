@@ -63,8 +63,9 @@ class RepositoryTests(unittest.TestCase):
         for skill in SKILLS:
             with self.subTest(skill=skill.name):
                 fields = frontmatter(skill)
-                self.assertEqual(set(fields) - FRONTMATTER_KEYS, set())
-                self.assertEqual(fields.get("name"), skill.name)
+                # Boolean checks keep frontmatter text out of the failure output.
+                self.assertTrue(set(fields) <= FRONTMATTER_KEYS, "unknown frontmatter key")
+                self.assertTrue(fields.get("name") == skill.name, "name differs from the directory")
                 self.assertRegex(skill.name, NAME)
                 self.assertLessEqual(len(skill.name), 64)
                 self.assertTrue(1 <= len(fields.get("description", "")) <= 1024)
@@ -73,7 +74,9 @@ class RepositoryTests(unittest.TestCase):
     def test_readme_lists_every_skill(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for skill in SKILLS:
-            self.assertIn(f"(skills/{skill.name}/SKILL.md)", readme)
+            with self.subTest(skill=skill.name):
+                # A boolean check keeps the README text out of the failure output.
+                self.assertTrue(f"(skills/{skill.name}/SKILL.md)" in readme)
 
     def test_instructions_are_self_contained(self):
         self.assertTrue(INSTRUCTIONS, "no AGENTS.md file found")
@@ -109,9 +112,14 @@ class RepositoryTests(unittest.TestCase):
             for skill in SKILLS:
                 if skill in path.parents:
                     targets += [(skill, name) for name in SKILL_PATH.findall(text)]
-            for base, name in targets:
-                with self.subTest(file=path.name, target=name):
-                    self.assertTrue((base / name).exists())
+            # Name a missing target by its position only. CI logs are public.
+            for number, (base, name) in enumerate(targets, 1):
+                with self.subTest(file=path.name, link=number):
+                    try:
+                        found = (base / name).exists()
+                    except OSError:  # For example, a name that is too long.
+                        found = False
+                    self.assertTrue(found)
 
     def test_files_are_clean(self):
         files = repository_files()
@@ -119,7 +127,7 @@ class RepositoryTests(unittest.TestCase):
         for path in files:
             text = path.read_bytes().decode("utf-8")
             with self.subTest(file=str(path.relative_to(ROOT))):
-                self.assertNotIn("\r", text)
+                self.assertFalse("\r" in text, "carriage return")
                 self.assertTrue(text.endswith("\n"))
                 # Report the kind of leak only. CI logs are public.
                 found = [kind for kind, pattern in LEAKS.items() if pattern.search(text)]
