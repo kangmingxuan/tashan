@@ -1,6 +1,6 @@
 # Tashan (他山)
 
-Reusable skills and instructions for coding agents.
+Skills and AGENTS.md files for coding agents in everyday development.
 
 > 他山之石，可以攻玉 — Stones from another hill can polish jade.
 
